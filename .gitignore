@@ -1,0 +1,8 @@
+# Local Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Temporary Earth Engine exports
+_gee_tmp/
+
