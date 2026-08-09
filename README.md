@@ -1,8 +1,7 @@
-# Lower Chindwin / Ayeyarwady Flood Inundation Map — 27 Jul → 8 Aug 2026
+# Sagaing Region Flood Inundation Map — 27 Jul → 8 Aug 2026
 
 Sentinel-1 SAR flood-inundation mapping for the polygon supplied in
-`flood_mapping.py`, covering part of the lower Chindwin / Ayeyarwady corridor
-in Myanmar.
+`flood_mapping.py` in Sagaing Region, Myanmar.
 
 **Live dashboard:** https://geonet-myanmar.github.io/sagaing-region-flood-20260808/
 
@@ -15,11 +14,11 @@ in Myanmar.
 | Orbit | Sentinel-1 ascending, relative orbit (track) 143 |
 | Scenes | 2 intersecting scenes on each date |
 | Scene coverage | 99.99 % of AOI on both dates |
-| AOI area | 14,672 km² |
-| **Newly inundated area** | **1,898.48 km² (12.9 % of AOI)** |
+| AOI area | 10,079 km² |
+| **Newly inundated area** | **312.11 km² (3.1 % of AOI)** |
 | Area actually assessed | 99.2 % of AOI |
 | Flood layer resolution | 10 m (native Sentinel-1 GRD) |
-| SAR backdrop resolution | 50 m |
+| SAR backdrop resolution | 40 m |
 
 ## Method
 
@@ -43,12 +42,12 @@ the sensor, so newly flooded ground shows a sharp drop in VV.
 ## Resolution and standalone map
 
 The flood mask, permanent-water layer, and area statistic are produced at
-10 m. At this AOI extent that is about 248 million pixels per layer, so the
-script divides each binary layer into 28 browser-safe tiles. The pre/post SAR
-backdrops are display context and render at 50 m.
+10 m. At this AOI extent that is about 174 million pixels per layer, so the
+script divides each binary layer into 20 browser-safe tiles. The pre/post SAR
+backdrops are display context and render at 40 m.
 
-The generated `index.html` embeds 48 base64 palette PNG overlays: 23 non-empty
-flood tiles, 21 non-empty permanent-water tiles, and two tiles for each SAR
+The generated `index.html` embeds 33 base64 palette PNG overlays: 16 non-empty
+flood tiles, 13 non-empty permanent-water tiles, and two tiles for each SAR
 backdrop. Data layers therefore do not rely on expiring Earth Engine tile URLs.
 The optional OpenStreetMap/Carto basemaps still require an internet connection.
 
@@ -71,11 +70,11 @@ AOI_GEOJSON = None
 AOI_INLINE = {
     "type": "Polygon",
     "coordinates": [[
-        [95.709801, 23.913460],
-        [95.009766, 23.810475],
-        [95.366821, 21.991442],
-        [96.051407, 22.131443],
-        [95.709801, 23.913460],
+        [94.721375, 25.145285],
+        [95.486298, 24.953690],
+        [95.149841, 23.855698],
+        [94.395905, 24.053988],
+        [94.721375, 25.145285],
     ]],
 }
 PRE_FLOOD_DATE  = "2026-07-27"
