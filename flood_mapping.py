@@ -15,7 +15,7 @@ METHOD
   producing a sharp drop in VV backscatter.
 
 DATA      Copernicus Sentinel-1 GRD IW (via Google Earth Engine)
-AOI       Inline polygon in Sagaing Region
+AOI       Inline polygon over the lower Chindwin / Ayeyarwady corridor
 Pre-flood  2026-07-27  (+/-DATE_WINDOW days)
 Post-flood 2026-08-08  (+/-DATE_WINDOW days)
 Output     index.html  -- self-contained, never-expiring HTML
@@ -30,7 +30,7 @@ RESOLUTION
   native 10 m GRD pixel spacing, and the flood-area statistic is reduced at
   10 m.  Two separate limits shape how that is delivered:
 
-  1. BROWSER DECODE.  A large AOI can exceed 100 Mpx at 10 m.  A
+  1. BROWSER DECODE.  This AOI is about 248 Mpx at 10 m.  A
      browser decodes an ImageOverlay to RGBA, so a single merged overlay would
      need ~1 GB of memory and fails outright (iOS Safari caps near 16.7 Mpx).
      Layers are therefore emitted as a GRID OF TILES -- each ~12 Mpx, its own
@@ -41,8 +41,8 @@ RESOLUTION
   2. PAGE WEIGHT.  Binary masks compress ~100x, but SAR speckle is nearly
      incompressible (~0.75 bytes/px measured).  So the flood product stays at
      10 m while the SAR VV backdrops -- display context only -- are rendered at
-     SAR_DISPLAY_SCALE, derived from AOI extent to hit SAR_TARGET_MPX.  At
-     10 m the two backdrops would otherwise add hundreds of megabytes.
+     SAR_DISPLAY_SCALE, derived from AOI extent to hit SAR_TARGET_MPX.  On this
+     AOI that is ~50 m; at 10 m the two backdrops alone would add ~370 MB.
 
       flood / water mask @10 m ->  a few MB   (binary, sparse)
       SAR VV backdrop    @10 m -> 183 MB each (speckle)
@@ -80,15 +80,15 @@ from PIL import Image
 # AOI: either a GeoJSON file path (FeatureCollection, Feature or bare geometry)
 # or an inline GeoJSON geometry.  Set AOI_GEOJSON = None to use AOI_INLINE.
 AOI_GEOJSON = None
-AOI_NAME    = "Sagaing Region Flood AOI"
+AOI_NAME    = "Lower Chindwin / Ayeyarwady Flood AOI"
 AOI_INLINE  = {
     "type": "Polygon",
     "coordinates": [[
-        [94.721375, 25.145285],
-        [95.486298, 24.953690],
-        [95.149841, 23.855698],
-        [94.395905, 24.053988],
-        [94.721375, 25.145285],
+        [95.709801, 23.913460],
+        [95.009766, 23.810475],
+        [95.366821, 21.991442],
+        [96.051407, 22.131443],
+        [95.709801, 23.913460],
     ]],
 }
 
@@ -137,8 +137,7 @@ TEMP_DIR    = "_gee_tmp"      # deleted automatically after the map is built
 #     uint8 (1 byte/px), so 12 M px per tile leaves generous headroom.
 #   * Each tile becomes its own ImageOverlay in the map.  A browser decodes an
 #     overlay to RGBA (4 bytes/px), so one 12 Mpx tile costs ~48 MB of decoded
-#     memory.  A large AOI can require hundreds of Mpx -- a single overlay
-#     can need around 1 GB
+#     memory.  This AOI is 248 Mpx at 10 m -- a single overlay would need ~1 GB
 #     and simply fails to decode (iOS Safari caps around 16.7 Mpx).  Tiling is
 #     what makes native 10 m renderable at all; tiles are never merged.
 TILE_TARGET_PX = 12_000_000
@@ -488,10 +487,10 @@ def download_tiles(image: ee.Image, name: str, scale: int, bbox: dict) -> list:
     Download a uint8 GEE image as a grid of GeoTIFF tiles (EPSG:4326).
 
     Tiles are deliberately NOT merged.  Each one becomes its own ImageOverlay,
-    which is what makes native 10 m viable: a merged image can need around
-    1 GB of decoded RGBA in the browser and fail outright on mobile, whereas
+    which is what makes native 10 m viable: a merged 248 Mpx image would need
+    ~1 GB of decoded RGBA in the browser and fail outright on mobile, whereas
     ~12 Mpx tiles decode independently and can be evicted when off-screen.
-    Keeping them separate also avoids building a huge merged array here.
+    Keeping them separate also avoids building a 248 MB array in this process.
 
     Returns a list of tile file paths.
     """
@@ -560,8 +559,8 @@ def download_tiles(image: ee.Image, name: str, scale: int, bbox: dict) -> list:
 # 7. GEOTIFF -> BASE64 PALETTE PNG  (embedded data URI -- never expires)
 # ──────────────────────────────────────────────────────────────────────────────
 #
-# Palette ("P" mode) PNGs are used rather than RGBA.  At 10 m a large AOI can
-# require hundreds of Mpx: RGBA would allocate about 1 GB per layer and compress far
+# Palette ("P" mode) PNGs are used rather than RGBA.  At 10 m this AOI is
+# 248 Mpx: RGBA would allocate ~1 GB per layer in memory and compress far
 # worse, while a palette image is 1 byte/px and lets PNG's filters do their job.
 # Index 0 is reserved for "no data / nothing here" and made transparent.
 
